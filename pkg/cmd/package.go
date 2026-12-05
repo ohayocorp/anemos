@@ -10,7 +10,7 @@ import (
 type packageCommand struct {
 }
 
-func getPackageCommand(program *AnemosProgram) *cobra.Command {
+func getPackageCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "package",
 		Short: "Manages NPM packages.",
@@ -23,16 +23,16 @@ func getPackageCommand(program *AnemosProgram) *cobra.Command {
 
 	command.AddCommand(
 		p.getRunCommand(),
-		p.getInstallCommand(program),
-		p.getAddCommand(program),
-		p.getUpdateCommand(program),
-		p.getRemoveCommand(program),
+		p.getInstallCommand(),
+		p.getAddCommand(),
+		p.getUpdateCommand(),
+		p.getRemoveCommand(),
 		p.getPackCommand(),
 		p.getPublishCommand(),
 		p.getLoginCommand(),
 		p.getConfigCommand(),
-		p.getLinkCommand(program),
-		p.getUnlinkCommand(program),
+		p.getLinkCommand(),
+		p.getUnlinkCommand(),
 	)
 
 	return command
@@ -123,14 +123,12 @@ func (p *packageCommand) getConfigCommand() *cobra.Command {
 	}
 }
 
-func (p *packageCommand) getInstallCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getInstallCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "install",
 		Short:              "Installs the dependencies defined in the package.json",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Installing dependencies",
 				Args:        append([]string{"install"}, args...),
@@ -142,14 +140,12 @@ func (p *packageCommand) getInstallCommand(program *AnemosProgram) *cobra.Comman
 	}
 }
 
-func (p *packageCommand) getAddCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getAddCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "add",
 		Short:              "Add a dependency to package.json",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Adding dependencies",
 				Args:        append([]string{"add"}, args...),
@@ -161,14 +157,12 @@ func (p *packageCommand) getAddCommand(program *AnemosProgram) *cobra.Command {
 	}
 }
 
-func (p *packageCommand) getUpdateCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getUpdateCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "update",
 		Short:              "Update dependencies in package.json",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Updating dependencies",
 				Args:        append([]string{"update"}, args...),
@@ -180,14 +174,12 @@ func (p *packageCommand) getUpdateCommand(program *AnemosProgram) *cobra.Command
 	}
 }
 
-func (p *packageCommand) getRemoveCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getRemoveCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "remove",
 		Short:              "Remove a dependency from package.json",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Removing dependencies",
 				Args:        append([]string{"remove"}, args...),
@@ -199,14 +191,12 @@ func (p *packageCommand) getRemoveCommand(program *AnemosProgram) *cobra.Command
 	}
 }
 
-func (p *packageCommand) getLinkCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getLinkCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "link",
 		Short:              "Link a local package",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Linking dependencies",
 				Args:        append([]string{"link"}, args...),
@@ -218,14 +208,12 @@ func (p *packageCommand) getLinkCommand(program *AnemosProgram) *cobra.Command {
 	}
 }
 
-func (p *packageCommand) getUnlinkCommand(program *AnemosProgram) *cobra.Command {
+func (p *packageCommand) getUnlinkCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:                "unlink",
 		Short:              "Unlink a local package",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			p.writeAnemosTypeDeclarations(program)
-
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Unlinking dependencies",
 				Args:        append([]string{"unlink"}, args...),
@@ -234,12 +222,5 @@ func (p *packageCommand) getUnlinkCommand(program *AnemosProgram) *cobra.Command
 				Stdin:       os.Stdin,
 			})
 		},
-	}
-}
-
-func (p *packageCommand) writeAnemosTypeDeclarations(program *AnemosProgram) {
-	pwd, err := os.Getwd()
-	if err == nil {
-		writeTypeDeclarations(program, pwd)
 	}
 }

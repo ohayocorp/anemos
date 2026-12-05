@@ -48,7 +48,7 @@ func Run(program *AnemosProgram) error {
 		getNewProjectCommand(program),
 		getWriteDeclarationsCommand(program),
 		getBuildCommand(program),
-		getPackageCommand(program),
+		getPackageCommand(),
 		getApplyCommand(program),
 		getDeleteCommand(program),
 		getListCommand(program),
