@@ -83,7 +83,7 @@ func CurrentScriptPath(jsRuntime *js.JsRuntime) string {
 		frame := frames[i]
 		fileName := frame.SrcName()
 		if fileName != "" && fileName != "<native>" {
-			return filepath.Clean(fileName)
+			return jsRuntime.OriginalScriptPath(fileName)
 		}
 	}
 

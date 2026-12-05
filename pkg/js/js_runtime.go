@@ -38,12 +38,19 @@ type JsRuntime struct {
 	typeConversions        map[reflect.Type][]*TypeConversion
 	functions              []*DynamicFunction
 	disabledObjectMappings mapset.Set[reflect.Type]
+	typeScriptCompilation  *TypeScriptCompilation
 }
 
 type JsScript struct {
-	Contents       string
-	FilePath       string
-	MainScriptPath string
+	Contents              string
+	FilePath              string
+	MainScriptPath        string
+	TypeScriptCompilation *TypeScriptCompilation
+}
+
+type TypeScriptCompilation struct {
+	SourceDirectory string
+	OutputDirectory string
 }
 
 type EmbeddedModule struct {
@@ -245,6 +252,46 @@ func (jsRuntime *JsRuntime) GetStackTrace() []sobek.StackFrame {
 	return jsRuntime.Runtime.CaptureCallStack(0, nil)
 }
 
+// OriginalScriptPath uses the current compilation's rootDir and outDir layout to
+// find the original TypeScript file, keeping runtime paths for other scripts.
+func (jsRuntime *JsRuntime) OriginalScriptPath(scriptPath string) string {
+	scriptPath = filepath.Clean(scriptPath)
+	compilation := jsRuntime.typeScriptCompilation
+	if compilation == nil {
+		return scriptPath
+	}
+
+	relativePath, err := filepath.Rel(compilation.OutputDirectory, scriptPath)
+	if err != nil || relativePath == ".." || strings.HasPrefix(relativePath, ".."+string(filepath.Separator)) || filepath.IsAbs(relativePath) {
+		return scriptPath
+	}
+
+	for _, directory := range strings.Split(filepath.ToSlash(filepath.Dir(relativePath)), "/") {
+		if directory == "node_modules" {
+			return scriptPath
+		}
+	}
+
+	var sourceExtension string
+	switch filepath.Ext(relativePath) {
+	case ".js":
+		sourceExtension = ".ts"
+	case ".cjs":
+		sourceExtension = ".cts"
+	case ".mjs":
+		sourceExtension = ".mts"
+	default:
+		return scriptPath
+	}
+
+	sourcePath := filepath.Join(compilation.SourceDirectory, strings.TrimSuffix(relativePath, filepath.Ext(relativePath))+sourceExtension)
+	if info, err := os.Stat(sourcePath); err == nil && info.Mode().IsRegular() {
+		return sourcePath
+	}
+
+	return scriptPath
+}
+
 func (jsRuntime *JsRuntime) GetEnv(key string) *string {
 	value, err := jsRuntime.Runtime.RunString(fmt.Sprintf("process.env.%s", key))
 	if err != nil {
@@ -265,8 +312,10 @@ func (jsRuntime *JsRuntime) Run(script *JsScript, args []string) error {
 	}
 
 	jsRuntime.MainScriptPath = script.MainScriptPath
+	jsRuntime.typeScriptCompilation = script.TypeScriptCompilation
 	defer func() {
 		jsRuntime.MainScriptPath = ""
+		jsRuntime.typeScriptCompilation = nil
 	}()
 
 	jsArgs, err := jsRuntime.MarshalToJs(reflect.ValueOf(args))

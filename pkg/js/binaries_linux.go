@@ -12,4 +12,4 @@ var bunFileName = "bun"
 
 //go:embed ts/ts-linux-x64.tgz
 var tsTgz []byte
-var tsFileName = "tsgo"
+var tsFileName = "tsc"

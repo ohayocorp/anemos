@@ -16,11 +16,11 @@ import (
 )
 
 func RunTsc(tsconfigPath string) error {
-	return runTsGo(tsconfigPath)
+	return runTsc(tsconfigPath)
 }
 
-func runTsGo(directory string) error {
-	tsTargetDirectory := filepath.Join(directory, "tsgo")
+func runTsc(directory string) error {
+	tsTargetDirectory := filepath.Join(directory, "tsc")
 	tsPath := filepath.Join(tsTargetDirectory, "lib", tsFileName)
 
 	if err := extractTypeScriptPackage(tsTargetDirectory); err != nil {
@@ -28,7 +28,7 @@ func runTsGo(directory string) error {
 	}
 
 	slog.Info(
-		"Running tsgo to compile ${directory}",
+		"Running tsc to compile ${directory}",
 		slog.String("directory", directory))
 
 	startTime := time.Now()
@@ -46,7 +46,7 @@ func runTsGo(directory string) error {
 	}
 
 	endTime := time.Now()
-	slog.Debug("tsgo execution time: ${duration}", slog.String("duration", endTime.Sub(startTime).String()))
+	slog.Debug("tsc execution time: ${duration}", slog.String("duration", endTime.Sub(startTime).String()))
 
 	return nil
 }

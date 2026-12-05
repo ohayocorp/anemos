@@ -15,6 +15,6 @@ foreach ($platform in $platforms) {
   mkdir "$thisScriptDirectory\pkg\js\ts" -Force | Out-Null
 
   Invoke-WebRequest `
-    -Uri "https://registry.npmjs.org/@typescript/native-preview-${platform}/-/native-preview-${platform}-7.0.0-dev.20260108.1.tgz" `
+    -Uri "https://registry.npmjs.org/@typescript/typescript-${platform}/-/typescript-${platform}-7.0.2.tgz" `
     -OutFile "$thisScriptDirectory\pkg\js\ts\ts-${platform}.tgz"
 }

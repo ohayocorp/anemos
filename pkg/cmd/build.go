@@ -53,6 +53,7 @@ func build(cmd *cobra.Command, args []string, program *AnemosProgram) error {
 	}
 
 	mainScriptPath := jsFile
+	var typeScriptCompilation *js.TypeScriptCompilation
 
 	if strings.HasSuffix(jsFile, ".ts") {
 		tsFile := jsFile
@@ -64,7 +65,11 @@ func build(cmd *cobra.Command, args []string, program *AnemosProgram) error {
 		}
 
 		compiledJsFile := fmt.Sprintf("%s.js", strings.TrimSuffix(filepath.Base(tsFile), filepath.Ext(tsFile)))
-		jsFile = filepath.Join(tsFileDir, "dist", compiledJsFile)
+		typeScriptCompilation = &js.TypeScriptCompilation{
+			SourceDirectory: tsFileDir,
+			OutputDirectory: filepath.Join(tsFileDir, "dist"),
+		}
+		jsFile = filepath.Join(typeScriptCompilation.OutputDirectory, compiledJsFile)
 	}
 
 	scriptContents, err := os.ReadFile(jsFile)
@@ -83,9 +88,10 @@ func build(cmd *cobra.Command, args []string, program *AnemosProgram) error {
 	runtime.BuilderDefaultsContext.Set("documentGroups", documentGroups)
 
 	script := &js.JsScript{
-		Contents:       string(scriptContents),
-		FilePath:       jsFile,
-		MainScriptPath: mainScriptPath,
+		Contents:              string(scriptContents),
+		FilePath:              jsFile,
+		MainScriptPath:        mainScriptPath,
+		TypeScriptCompilation: typeScriptCompilation,
 	}
 
 	return runtime.Run(script, args)
@@ -166,6 +172,7 @@ func compileTypeScript(program *AnemosProgram, tsFile string) error {
 		    "declaration": true,
 		    "inlineSourceMap": true,
 		    "outDir": "{{ .tsFileDir }}/dist",
+		    "rootDir": "{{ .tsFileDir }}",
 		    "rootDirs": [
 		      ".",
 		      "{{ .tsFileDir }}"

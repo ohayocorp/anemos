@@ -12,4 +12,4 @@ var bunFileName = "bun.exe"
 
 //go:embed ts/ts-win32-x64.tgz
 var tsTgz []byte
-var tsFileName = "tsgo.exe"
+var tsFileName = "tsc.exe"
