@@ -141,6 +141,31 @@ anemos apply delete <apply-set-id>
 
 See the [documentation](https://anemos.sh/docs/simple-tutorial/applying-manifests/) for more details on how to apply manifests.
 
+## Packaging resources
+
+Before running Bun, `anemos package pack` and `anemos package publish` copy folders named
+`embeddedResources`, including their nested files, into the matching locations under an
+existing `dist` directory. Bun then applies the package's normal `files` and ignore rules.
+
+For example, `lib/example/embeddedResources/config.yaml` is copied to
+`dist/lib/example/embeddedResources/config.yaml`. JavaScript packages without a `dist`
+directory use their resources in place.
+
+Read a resource beside a package module using:
+
+```typescript
+import * as anemos from "@ohayocorp/anemos";
+
+const resourceDirectory = `${anemos.file.currentScriptDirectory()}/embeddedResources`;
+const config = anemos.file.readAllText(`${resourceDirectory}/config.yaml`);
+```
+
+Resource discovery skips `dist`, `node_modules`, `.git`, and `.anemos`. Preparation refreshes
+the resource folders in `dist`, including removing stale files, without changing `package.json`.
+Bun handles lifecycle scripts, archive creation, publishing, and `--dry-run` normally.
+Preparation also runs for `--dry-run`. Lifecycle scripts run afterward, so scripts that replace
+`dist` must retain the prepared resources. Publishing an existing archive skips preparation.
+
 ## Contributing
 
 We welcome contributions to Anemos! If you have an idea for a new feature, a bug fix, or an improvement, please

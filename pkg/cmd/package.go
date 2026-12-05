@@ -61,6 +61,9 @@ func (p *packageCommand) getPackCommand() *cobra.Command {
 		Short:              "Packages the application for distribution",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := preparePackageResources(args, false); err != nil {
+				return err
+			}
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Packaging application",
 				Args:        append([]string{"pm", "pack"}, args...),
@@ -78,6 +81,9 @@ func (p *packageCommand) getPublishCommand() *cobra.Command {
 		Short:              "Publish the package to the registry",
 		DisableFlagParsing: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := preparePackageResources(args, true); err != nil {
+				return err
+			}
 			return js.RunBunCommand(js.BunCommand{
 				Description: "Publishing application",
 				Args:        append([]string{"publish"}, args...),
