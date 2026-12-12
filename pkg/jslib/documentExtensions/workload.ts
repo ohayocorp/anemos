@@ -47,6 +47,10 @@ Document.prototype.getWorkloadSpec = function (this: Document): PodSpec | undefi
         return this.spec;
     }
 
+    if (this.isCronJob()) {
+        return this.spec?.jobTemplate?.spec?.template?.spec;
+    }
+
     return this.spec?.template?.spec;
 }
 
