@@ -36,6 +36,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
 
+      - name: Install TypeScript
+        run: npm install --global typescript@7
+
       - name: Build
         run: |
           LD_FLAGS="-X github.com/ohayocorp/anemos/pkg/util.AppVersion=${{ inputs.version }}"
