@@ -31,6 +31,7 @@ func getPackageCommand() *cobra.Command {
 		p.getPublishCommand(),
 		p.getLoginCommand(),
 		p.getConfigCommand(),
+		getPackageRegistryCommand(),
 		p.getLinkCommand(),
 		p.getUnlinkCommand(),
 	)

@@ -221,6 +221,10 @@ func applyPackageIdentifier(context *applyContext) error {
 	}
 	defer os.RemoveAll(tempDir)
 
+	if err := prepareApplyPackageConfig(tempDir); err != nil {
+		return fmt.Errorf("failed to prepare package registry configuration: %w", err)
+	}
+
 	stdout := strings.Builder{}
 	stderr := strings.Builder{}
 
