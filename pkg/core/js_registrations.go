@@ -12,6 +12,7 @@ func RegisterCore(jsRuntime *js.JsRuntime) {
 	registerDocumentGroup(jsRuntime)
 	registerFile(jsRuntime)
 	registerHelm(jsRuntime)
+	registerImageParsing(jsRuntime)
 	registerKubernetesResourceInfo(jsRuntime)
 	registerProvisioner(jsRuntime)
 	registerQuantity(jsRuntime)

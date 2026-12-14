@@ -9,6 +9,7 @@ replace github.com/go-sourcemap/sourcemap => github.com/ohayocorp/sourcemap v0.0
 require (
 	github.com/Masterminds/semver/v3 v3.4.0
 	github.com/deckarep/golang-set/v2 v2.8.0
+	github.com/distribution/reference v0.6.0
 	github.com/dominikbraun/graph v0.23.0
 	github.com/go-logr/logr v1.4.3
 	github.com/go-openapi/spec v0.21.0
