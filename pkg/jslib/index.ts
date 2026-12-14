@@ -2,6 +2,7 @@ export * from '@ohayocorp/anemos/apply';
 export * from '@ohayocorp/anemos/buildContext';
 export * from '@ohayocorp/anemos/builder';
 export * from '@ohayocorp/anemos/builderOptions';
+export * from '@ohayocorp/anemos/compareOutput';
 export * from '@ohayocorp/anemos/component';
 export * from '@ohayocorp/anemos/deleteOutputDirectory';
 export * from '@ohayocorp/anemos/diagnostic';

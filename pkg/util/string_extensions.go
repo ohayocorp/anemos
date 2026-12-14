@@ -3,11 +3,19 @@ package util
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
 	"regexp"
 	"strings"
 )
+
+// SHA256 returns the lowercase hexadecimal SHA-256 digest of a UTF-8 string.
+func SHA256(text string) string {
+	sum := sha256.Sum256([]byte(text))
+
+	return fmt.Sprintf("%x", sum)
+}
 
 func Base64Encode(text string) string {
 	return base64.StdEncoding.EncodeToString([]byte(text))

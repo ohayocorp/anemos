@@ -1,3 +1,6 @@
+/** Returns the lowercase hexadecimal SHA-256 digest of a UTF-8 string. */
+export declare function sha256(text: string): string;
+
 /** Indents the data with the given number of spaces. Note that the first line is not indented. */
 export declare function indent(text: string, numberOfSpaces: number): string;
 

@@ -8,6 +8,7 @@ import (
 )
 
 func registerStringExtensions(jsRuntime *js.JsRuntime) {
+	jsRuntime.Function(reflect.ValueOf(util.SHA256)).JsName("sha256").JsModule("stringExtensions")
 	jsRuntime.Function(reflect.ValueOf(util.Indent)).JsModule("stringExtensions")
 	jsRuntime.Function(reflect.ValueOf(util.Dedent)).JsModule("stringExtensions")
 	jsRuntime.Function(reflect.ValueOf(util.MultilineString)).JsModule("stringExtensions")
