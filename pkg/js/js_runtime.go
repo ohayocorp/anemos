@@ -39,6 +39,7 @@ type JsRuntime struct {
 	functions              []*DynamicFunction
 	disabledObjectMappings mapset.Set[reflect.Type]
 	typeScriptCompilation  *TypeScriptCompilation
+	allowedReadDirectories []string
 }
 
 type JsScript struct {
@@ -67,12 +68,56 @@ func (jsRuntime *JsRuntime) CheckInsideTheMainScriptDirectory(filePath string) e
 		return err
 	}
 
-	relPath, err := filepath.Rel(mainScriptDirectory, filePath)
-	if err != nil || strings.HasPrefix(relPath, "..") || filepath.IsAbs(relPath) {
+	if !isPathInsideDirectory(mainScriptDirectory, filePath) {
 		return fmt.Errorf("file path %s is not inside the main script directory %s", filePath, mainScriptDirectory)
 	}
 
 	return nil
+}
+
+func isPathInsideDirectory(directory, filePath string) bool {
+	relPath, err := filepath.Rel(directory, filePath)
+	return err == nil && relPath != ".." && !strings.HasPrefix(relPath, ".."+string(filepath.Separator)) && !filepath.IsAbs(relPath)
+}
+
+// SetAllowedReadDirectories grants file reads under additional directories.
+// Relative directories are resolved against the current working directory.
+func (jsRuntime *JsRuntime) SetAllowedReadDirectories(directories []string) error {
+	resolvedDirectories := make([]string, 0, len(directories))
+	for _, directory := range directories {
+		resolvedDirectory, err := ResolvePath(directory, false)
+		if err != nil {
+			return fmt.Errorf("invalid --allow-read directory %q: %w", directory, err)
+		}
+		info, err := os.Stat(resolvedDirectory)
+		if err != nil {
+			return fmt.Errorf("invalid --allow-read directory %q: %w", directory, err)
+		}
+		if !info.IsDir() {
+			return fmt.Errorf("invalid --allow-read directory %q: not a directory", directory)
+		}
+		resolvedDirectories = append(resolvedDirectories, resolvedDirectory)
+	}
+	jsRuntime.allowedReadDirectories = resolvedDirectories
+	return nil
+}
+
+// CheckReadablePath allows reads in the main script directory and explicitly
+// allowed directories. Symlinks must resolve inside one of these directories.
+func (jsRuntime *JsRuntime) CheckReadablePath(filePath string) error {
+	resolvedPath, err := ResolvePath(filePath, false)
+	if err != nil {
+		return err
+	}
+	if isPathInsideDirectory(filepath.Dir(jsRuntime.MainScriptPath), resolvedPath) {
+		return nil
+	}
+	for _, directory := range jsRuntime.allowedReadDirectories {
+		if isPathInsideDirectory(directory, resolvedPath) {
+			return nil
+		}
+	}
+	return fmt.Errorf("file path %s is outside the main script directory and allowed read directories; use --allow-read <directory> to allow reading it", filePath)
 }
 
 func ResolvePath(path string, mayNotExist bool) (string, error) {

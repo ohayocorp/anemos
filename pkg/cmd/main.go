@@ -17,6 +17,7 @@ type AnemosProgram struct {
 	RegisterRuntimeCallback   func(runtime *js.JsRuntime) error
 	InitializeRuntimeCallback func(runtime *js.JsRuntime) error
 	ExtraJsDeclarations       []fs.FS
+	AllowedReadDirectories    []string
 }
 
 func Run(program *AnemosProgram) error {
@@ -35,6 +36,7 @@ func Run(program *AnemosProgram) error {
 	var isVerbose bool
 
 	rootCmd.PersistentFlags().BoolVarP(&isVerbose, "verbose", "v", false, "enable verbose logging")
+	rootCmd.PersistentFlags().StringArrayVar(&program.AllowedReadDirectories, "allow-read", program.AllowedReadDirectories, "Additional directory scripts may read (relative to the working directory; repeatable)")
 	rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) {
 		rootCmd.SilenceUsage = true
 		rootCmd.SilenceErrors = true

@@ -99,6 +99,9 @@ func build(cmd *cobra.Command, args []string, program *AnemosProgram) error {
 
 func InitializeNewRuntime(program *AnemosProgram) (*js.JsRuntime, error) {
 	runtime := js.NewJsRuntime()
+	if err := runtime.SetAllowedReadDirectories(program.AllowedReadDirectories); err != nil {
+		return nil, err
+	}
 
 	k8s.RegisterK8S(runtime)
 	core.RegisterCore(runtime)

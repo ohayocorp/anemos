@@ -41,7 +41,9 @@ func ReadAllBytes(jsRuntime *js.JsRuntime, filePath string) []byte {
 	}
 
 	filePath = filepath.Clean(filePath)
-	CheckPathInsideMainScriptDirectory(jsRuntime, filePath)
+	if err := jsRuntime.CheckReadablePath(filePath); err != nil {
+		js.Throw(err)
+	}
 
 	data, err := os.ReadFile(filePath)
 	if err != nil {

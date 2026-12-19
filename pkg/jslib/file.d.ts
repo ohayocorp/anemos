@@ -1,13 +1,13 @@
 export declare namespace file {
     /**
      * Reads the file from the file system and returns the content as a string.
-     * File path must be under the main script directory.
+     * File path must be under the main script directory or a directory allowed with --allow-read.
      */
     export function readAllText(filePath: string): string;
 
     /**
      * Reads the file from the file system and returns the content as a byte array.
-     * File path must be under the main script directory.
+     * File path must be under the main script directory or a directory allowed with --allow-read.
      */
     export function readAllBytes(filePath: string): Uint8Array;
 
