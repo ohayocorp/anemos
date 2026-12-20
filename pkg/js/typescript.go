@@ -15,12 +15,16 @@ import (
 	"time"
 )
 
-func RunTsc(tsconfigPath string) error {
-	return runTsc(tsconfigPath)
+func RunTsc(directory string) error {
+	return runTsc(directory)
 }
 
 func runTsc(directory string) error {
-	tsTargetDirectory := filepath.Join(directory, "tsc")
+	tsTargetDirectory, err := os.MkdirTemp("", "anemos-tsc-bin-")
+	if err != nil {
+		return fmt.Errorf("failed to create temporary directory for tsc: %w", err)
+	}
+	defer os.RemoveAll(tsTargetDirectory)
 	tsPath := filepath.Join(tsTargetDirectory, "lib", tsFileName)
 
 	if err := extractTypeScriptPackage(tsTargetDirectory); err != nil {
@@ -39,10 +43,10 @@ func runTsc(directory string) error {
 	cmd.Stdin = os.Stdin
 	cmd.Dir = directory
 
-	err := cmd.Run()
+	err = cmd.Run()
 
 	if err != nil {
-		return fmt.Errorf("TypeScript compilation failed with exit code %d", cmd.ProcessState.ExitCode())
+		return fmt.Errorf("TypeScript compilation failed: %w", err)
 	}
 
 	endTime := time.Now()

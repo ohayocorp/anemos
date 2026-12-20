@@ -148,6 +148,10 @@ func writeTypeDeclarations(program *AnemosProgram, directory string) error {
 }
 
 func compileTypeScript(program *AnemosProgram, tsFile string) error {
+	return compileTypeScriptSources(program, filepath.Dir(tsFile), tsFile)
+}
+
+func compileTypeScriptSources(program *AnemosProgram, directory, include string) error {
 	tempDir, err := os.MkdirTemp("", "anemos-tsc-")
 	if err != nil {
 		return fmt.Errorf("failed to create temporary directory for tsc: %w", err)
@@ -159,8 +163,8 @@ func compileTypeScript(program *AnemosProgram, tsFile string) error {
 		return fmt.Errorf("failed to write type declarations: %w", err)
 	}
 
-	tsFileSlash := filepath.ToSlash(tsFile)
-	tsFileDir := filepath.ToSlash(filepath.Dir(tsFileSlash))
+	tsFileSlash := filepath.ToSlash(include)
+	tsFileDir := filepath.ToSlash(directory)
 
 	tsconfig := util.ParseTemplate(`
 		{
@@ -197,6 +201,12 @@ func compileTypeScript(program *AnemosProgram, tsFile string) error {
 		  },
 		  "include": [
 		    "{{ .tsFileSlash }}"
+		  ],
+		  "exclude": [
+		    "{{ .tsFileDir }}/dist",
+		    "{{ .tsFileDir }}/**/node_modules",
+		    "{{ .tsFileDir }}/**/.anemos",
+		    "{{ .tsFileDir }}/**/.git"
 		  ]
 		}`,
 		map[string]string{
