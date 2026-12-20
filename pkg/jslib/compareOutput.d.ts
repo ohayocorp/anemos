@@ -25,7 +25,7 @@ export declare namespace compareOutput {
         /** Baseline directory inside the main script directory; must not overlap outputPath. */
         expectedPath: string;
 
-        /** Explicitly replace the baseline. Defaults to false; never updates during normal comparison. */
+        /** Explicitly replace the baseline. Requires --allow-write for baselines outside output. Defaults to false. */
         updateExpected?: boolean;
 
         /** Applied in order to actual paths and contents; output files are left unchanged. */

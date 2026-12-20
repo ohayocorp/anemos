@@ -43,8 +43,8 @@ func (component *component) sanitizeOptions(context *core.BuildContext) {
 
 func (component *component) output(context *core.BuildContext) {
 	outputDirectory := context.BuilderOptions.OutputConfiguration.OutputPath
-	// Ensure the output path is under the main script directory.
-	core.CheckPathInsideMainScriptDirectory(context.JsRuntime, outputDirectory)
+	// Validate the deletion target against the write boundary.
+	core.CheckWritablePath(context.JsRuntime, outputDirectory)
 
 	errs := []error{}
 

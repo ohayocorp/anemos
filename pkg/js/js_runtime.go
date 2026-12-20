@@ -26,20 +26,22 @@ import (
 const PackageName = "@ohayocorp/anemos"
 
 type JsRuntime struct {
-	MainScriptPath         string
-	Registry               *require.Registry
-	Runtime                *sobek.Runtime
-	BuilderDefaultsContext *sobek.Object
-	EmbeddedModules        []*EmbeddedModule
-	variableRegistrations  []*VariableRegistration
-	functionRegistrations  []*FunctionRegistration
-	typeRegistrations      map[reflect.Type]*TypeRegistration
-	templates              map[reflect.Type]*DynamicObjectTemplate
-	typeConversions        map[reflect.Type][]*TypeConversion
-	functions              []*DynamicFunction
-	disabledObjectMappings mapset.Set[reflect.Type]
-	typeScriptCompilation  *TypeScriptCompilation
-	allowedReadDirectories []string
+	MainScriptPath          string
+	Registry                *require.Registry
+	Runtime                 *sobek.Runtime
+	BuilderDefaultsContext  *sobek.Object
+	EmbeddedModules         []*EmbeddedModule
+	variableRegistrations   []*VariableRegistration
+	functionRegistrations   []*FunctionRegistration
+	typeRegistrations       map[reflect.Type]*TypeRegistration
+	templates               map[reflect.Type]*DynamicObjectTemplate
+	typeConversions         map[reflect.Type][]*TypeConversion
+	functions               []*DynamicFunction
+	disabledObjectMappings  mapset.Set[reflect.Type]
+	typeScriptCompilation   *TypeScriptCompilation
+	allowedReadDirectories  []string
+	allowedWriteDirectories []string
+	protectedWritePaths     []string
 }
 
 type JsScript struct {
@@ -356,7 +358,15 @@ func (jsRuntime *JsRuntime) Run(script *JsScript, args []string) error {
 		return fmt.Errorf("no script provided to run")
 	}
 
-	jsRuntime.MainScriptPath = script.MainScriptPath
+	mainScriptPath := script.MainScriptPath
+	if mainScriptPath == "" {
+		mainScriptPath = script.FilePath
+	}
+	mainScriptPath, err := ResolvePath(mainScriptPath, true)
+	if err != nil {
+		return err
+	}
+	jsRuntime.MainScriptPath = mainScriptPath
 	jsRuntime.typeScriptCompilation = script.TypeScriptCompilation
 	defer func() {
 		jsRuntime.MainScriptPath = ""

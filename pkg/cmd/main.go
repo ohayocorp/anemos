@@ -18,6 +18,8 @@ type AnemosProgram struct {
 	InitializeRuntimeCallback func(runtime *js.JsRuntime) error
 	ExtraJsDeclarations       []fs.FS
 	AllowedReadDirectories    []string
+	AllowedWriteDirectories   []string
+	permissionsFilePath       string
 }
 
 func Run(program *AnemosProgram) error {
@@ -34,16 +36,36 @@ func Run(program *AnemosProgram) error {
 	ctrl.SetLogger(logr.FromSlogHandler(slog.Default().Handler()))
 
 	var isVerbose bool
+	var permissionsFile string
 
 	rootCmd.PersistentFlags().BoolVarP(&isVerbose, "verbose", "v", false, "enable verbose logging")
 	rootCmd.PersistentFlags().StringArrayVar(&program.AllowedReadDirectories, "allow-read", program.AllowedReadDirectories, "Additional directory scripts may read (relative to the working directory; repeatable)")
-	rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) {
+	rootCmd.PersistentFlags().StringArrayVar(&program.AllowedWriteDirectories, "allow-write", program.AllowedWriteDirectories, "Additional directory scripts may write (relative to the working directory; repeatable)")
+	rootCmd.PersistentFlags().StringVar(&permissionsFile, "permissions-file", "", "JSON permissions file (default: anemos.permissions.json beside the build file; directories are relative to the file)")
+	rootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
 		rootCmd.SilenceUsage = true
 		rootCmd.SilenceErrors = true
 
 		if isVerbose {
 			logLevelVar.Set(slog.LevelDebug)
 		}
+
+		if cmd.Flags().Changed("permissions-file") {
+			program.permissionsFilePath = permissionsFile
+			directories, err := loadReadPermissions(permissionsFile, program.AllowedReadDirectories)
+			if err != nil {
+				return err
+			}
+			program.AllowedReadDirectories = directories
+		} else if cmd.Name() == "build" && len(args) > 0 {
+			directories, err := loadDefaultReadPermissions(args[0], program.AllowedReadDirectories)
+			if err != nil {
+				return err
+			}
+			program.AllowedReadDirectories = directories
+		}
+
+		return nil
 	}
 
 	rootCmd.AddCommand(

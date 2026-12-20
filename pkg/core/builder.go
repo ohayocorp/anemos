@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
-	"path/filepath"
 	"reflect"
 	"runtime/debug"
 	"slices"
@@ -330,28 +329,9 @@ func (builder *Builder) sanitizeBuilderOptions(options *BuilderOptions) {
 	}
 
 	if outputConfiguration.OutputPath == "" {
-		// If output path is not set, use the main script directory as the output path.
-		outputPath := filepath.Dir(builder.jsRuntime.MainScriptPath)
-
-		outputPathEnv := builder.jsRuntime.GetEnv("ANEMOS_OUTPUT_PATH")
-		if outputPathEnv != nil && *outputPathEnv != "" {
-			// If ANEMOS_OUTPUT_PATH is set, use it as the output path.
-			// If it is relative, join it with the main script directory.
-			// If it is absolute, use it as is.
-
-			outputPathEnvCleaned := filepath.Clean(*outputPathEnv)
-			if filepath.IsAbs(outputPathEnvCleaned) {
-				outputPath = outputPathEnvCleaned
-			} else {
-				outputPath = filepath.Join(outputPath, outputPathEnvCleaned)
-			}
-		} else {
-			// If ANEMOS_OUTPUT_PATH is not set, use the output directory inside the main script directory.
-			outputPath = filepath.Join(outputPath, "output")
-		}
-
-		outputConfiguration.OutputPath = outputPath
+		outputConfiguration.OutputPath = builder.jsRuntime.DefaultOutputDirectory()
 	}
+	CheckWritablePath(builder.jsRuntime, outputConfiguration.OutputPath)
 }
 
 // Creates a new [Builder] instance with default options.

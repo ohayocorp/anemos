@@ -209,6 +209,13 @@ func (component *component) compare(context *core.BuildContext) {
 	}
 
 	if component.options.UpdateExpected {
+		core.CheckWritablePath(context.JsRuntime, component.expectedPath)
+		for name := range actual {
+			core.CheckWritablePath(context.JsRuntime, filepath.Join(component.expectedPath, filepath.FromSlash(name)))
+		}
+		for name := range expected {
+			core.CheckWritablePath(context.JsRuntime, filepath.Join(component.expectedPath, filepath.FromSlash(name)))
+		}
 		if err := writeExpected(component.expectedPath, actual, expected); err != nil {
 			js.Throw(fmt.Errorf("can't update expected output: %w", err))
 		}

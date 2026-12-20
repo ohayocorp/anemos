@@ -18,6 +18,13 @@ func CheckPathInsideMainScriptDirectory(jsRuntime *js.JsRuntime, filePath string
 	}
 }
 
+// CheckWritablePath applies the runtime's write boundary to all output writers.
+func CheckWritablePath(jsRuntime *js.JsRuntime, filePath string) {
+	if err := jsRuntime.CheckWritablePath(filePath); err != nil {
+		js.Throw(err)
+	}
+}
+
 func ReadAllText(jsRuntime *js.JsRuntime, filePath string) string {
 	return string(ReadAllBytes(jsRuntime, filePath))
 }
@@ -55,7 +62,7 @@ func ReadAllBytes(jsRuntime *js.JsRuntime, filePath string) []byte {
 
 func WriteAllText(jsRuntime *js.JsRuntime, filePath string, content string) {
 	filePath = filepath.Clean(filePath)
-	CheckPathInsideMainScriptDirectory(jsRuntime, filePath)
+	CheckWritablePath(jsRuntime, filePath)
 
 	if err := os.WriteFile(filePath, []byte(content), 0644); err != nil {
 		js.Throw(err)
@@ -64,7 +71,7 @@ func WriteAllText(jsRuntime *js.JsRuntime, filePath string, content string) {
 
 func WriteAllBytes(jsRuntime *js.JsRuntime, filePath string, data []byte) {
 	filePath = filepath.Clean(filePath)
-	CheckPathInsideMainScriptDirectory(jsRuntime, filePath)
+	CheckWritablePath(jsRuntime, filePath)
 
 	if err := os.WriteFile(filePath, data, 0644); err != nil {
 		js.Throw(err)

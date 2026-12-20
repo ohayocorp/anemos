@@ -76,14 +76,14 @@ func (component *component) output(context *core.BuildContext) {
 	for _, report := range reports {
 		for _, outputType := range component.options.OutputTypes {
 			if outputType == ReportOutputTypeMarkdown {
-				outputFile := component.createFile(changeFileExtension(report.Metadata.FilePath, ".md"), reportsDirectory)
+				outputFile := component.createFile(context, changeFileExtension(report.Metadata.FilePath, ".md"), reportsDirectory)
 				defer outputFile.Close()
 
 				outputFile.WriteString(report.MarkdownContent)
 			}
 
 			if outputType == ReportOutputTypeHtml {
-				htmlFile := component.createFile(changeFileExtension(report.Metadata.FilePath, ".html"), reportsDirectory)
+				htmlFile := component.createFile(context, changeFileExtension(report.Metadata.FilePath, ".html"), reportsDirectory)
 				defer htmlFile.Close()
 
 				htmlText := component.renderMarkdown(report.MarkdownContent, "")
@@ -97,8 +97,9 @@ func changeFileExtension(fileName string, extension string) string {
 	return strings.TrimSuffix(fileName, filepath.Ext(fileName)) + extension
 }
 
-func (component *component) createFile(fileName, directory string) *os.File {
+func (component *component) createFile(context *core.BuildContext, fileName, directory string) *os.File {
 	filePath := filepath.Join(directory, fileName)
+	core.CheckWritablePath(context.JsRuntime, filePath)
 	directory = filepath.Dir(filePath)
 
 	if directory != "" {

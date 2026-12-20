@@ -103,6 +103,15 @@ func InitializeNewRuntime(program *AnemosProgram) (*js.JsRuntime, error) {
 		return nil, err
 	}
 
+	if err := runtime.SetAllowedWriteDirectories(program.AllowedWriteDirectories); err != nil {
+		return nil, err
+	}
+	if program.permissionsFilePath != "" {
+		if err := runtime.ProtectWritePath(program.permissionsFilePath); err != nil {
+			return nil, err
+		}
+	}
+
 	k8s.RegisterK8S(runtime)
 	core.RegisterCore(runtime)
 	components.RegisterComponents(runtime)

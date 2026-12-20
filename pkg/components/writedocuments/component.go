@@ -51,7 +51,7 @@ func (component *component) output(context *core.BuildContext) {
 		js.Throw(fmt.Errorf("can't get absolute path for %s, %v", outputDirectory, err))
 	}
 
-	core.CheckPathInsideMainScriptDirectory(context.JsRuntime, outputDirectory)
+	core.CheckWritablePath(context.JsRuntime, outputDirectory)
 
 	slog.Info("Writing documents to ${outputDirectory}", slog.String("outputDirectory", outputDirectory))
 
@@ -104,7 +104,7 @@ func (component *component) output(context *core.BuildContext) {
 			filePath = strings.ReplaceAll(filePath, "\\", "/")
 			fileDirectory := filepath.Dir(filePath)
 
-			core.CheckPathInsideMainScriptDirectory(context.JsRuntime, filePath)
+			core.CheckWritablePath(context.JsRuntime, filePath)
 
 			if fileDirectory != "" {
 				if err := os.MkdirAll(fileDirectory, os.ModePerm); err != nil {
@@ -125,7 +125,7 @@ func (component *component) writeDocument(context *core.BuildContext, document *
 	filePath := filepath.Join(outputDirectory, documentPath)
 	documentDirectory := filepath.Dir(filePath)
 
-	core.CheckPathInsideMainScriptDirectory(context.JsRuntime, filePath)
+	core.CheckWritablePath(context.JsRuntime, filePath)
 
 	slog.Debug("Writing document ${path}", slog.String("path", documentPath))
 
