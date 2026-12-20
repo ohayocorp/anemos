@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ohayocorp/anemos/pkg/core"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 
 	"sigs.k8s.io/cli-utils/pkg/kstatus/polling"
@@ -23,7 +24,7 @@ import (
 	"sigs.k8s.io/cli-utils/pkg/object"
 )
 
-func (client *KubernetesClient) Wait(objects object.ObjMetadataSet, status status.Status, timeout time.Duration) error {
+func (client *KubernetesClient) Wait(objects object.ObjMetadataSet, desiredStatus status.Status, timeout time.Duration) error {
 	if len(objects) == 0 {
 		return nil
 	}
@@ -46,7 +47,7 @@ func (client *KubernetesClient) Wait(objects object.ObjMetadataSet, status statu
 
 	initialObjects := append(make([]object.ObjMetadata, 0, len(objects)), objects...)
 	statusCollector := collector.NewResourceStatusCollector(objects)
-	done := statusCollector.ListenWithObserver(eventsChannel, statusObserver(initialObjects, cancel, status))
+	done := statusCollector.ListenWithObserver(eventsChannel, statusObserver(initialObjects, cancel, desiredStatus))
 	<-done
 
 	if ctx.Err() == context.DeadlineExceeded {
@@ -55,6 +56,17 @@ func (client *KubernetesClient) Wait(objects object.ObjMetadataSet, status statu
 
 	if statusCollector.Error != nil {
 		return statusCollector.Error
+	}
+
+	if desiredStatus == status.CurrentStatus {
+		for _, obj := range objects {
+			if obj.GroupKind.Group == "apiextensions.k8s.io" && obj.GroupKind.Kind == "CustomResourceDefinition" {
+				// CRDs are established now, but discovery may still predate their installation.
+				// Reset also invalidates the discovery cache used by subsequent builders.
+				meta.MaybeResetRESTMapper(client.Mapper)
+				break
+			}
+		}
 	}
 
 	return nil
