@@ -64,6 +64,11 @@ func preparePackageResources(args []string, publish bool) error {
 		directory = parent
 	}
 
+	return syncEmbeddedResources(directory)
+}
+
+// syncEmbeddedResources refreshes resource folders in an existing dist directory.
+func syncEmbeddedResources(directory string) error {
 	outputDirectory := filepath.Join(directory, "dist")
 	if info, err := os.Lstat(outputDirectory); os.IsNotExist(err) {
 		// JavaScript packages use resources in place; they do not need dist.

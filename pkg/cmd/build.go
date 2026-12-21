@@ -235,5 +235,5 @@ func compileTypeScriptSources(program *AnemosProgram, directory, include string)
 		return err
 	}
 
-	return nil
+	return syncEmbeddedResources(directory)
 }
